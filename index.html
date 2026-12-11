@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tile Generation</title>
+<meta name="description" content="Sketch a shape or upload a picture and find the closest shape that tiles the plane.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <h1><a href="./">Tile Generation</a></h1>
+  <nav>
+    <a class="here" href="./">Generator</a>
+    <a href="understanding/">Understanding tiling</a>
+  </nav>
+</header>
+<main>
+  <p class="lede">Draw a shape or upload a picture. The generator finds the closest shape that tiles the plane with no gaps or overlaps, searching all 81 isohedral tiling types.</p>
+  <div class="workbench">
+    <div>
+      <div class="panel">
+        <h2>1. Make a shape</h2>
+        <canvas id="pad"></canvas>
+        <div class="row tools">
+          <button id="tool-pen" class="on" title="Draw strokes">Draw</button>
+          <button id="tool-erase" title="Erase parts of the drawing">Erase</button>
+          <button id="pad-undo">Undo</button>
+          <button id="pad-clear">Clear</button>
+        </div>
+        <p class="hint" id="draw-hint">Use as many strokes as you like. The shape is the outer outline of everything you draw.</p>
+        <p class="hint" id="image-hint" hidden>Draw around the part of the picture you want. The tiling is made from what is inside your line. Draw again to redo it.</p>
+        <button id="generate" class="primary" disabled>Generate tiling</button>
+        <div id="status"></div>
+
+        <h3>Or start from a preset</h3>
+        <div class="row" id="samples"></div>
+
+        <h3>Or upload a picture</h3>
+        <div class="row">
+          <button id="upload-btn">Upload picture</button>
+          <input type="file" id="upload" accept="image/*" hidden>
+        </div>
+      </div>
+
+      <div class="panel" style="margin-top:18px">
+        <h2>Saved designs</h2>
+        <p class="hint" id="saved-empty">Nothing saved yet. Designs you save stay in this browser.</p>
+        <div class="saved" id="saved"></div>
+      </div>
+    </div>
+
+    <div>
+      <div class="panel">
+        <h2>2. Your tiling</h2>
+        <div class="row tools" id="decor-tools" hidden>
+          <span class="tools-label">Draw on any tile:</span>
+          <span id="swatches" class="swatches"></span>
+          <span id="sizes" class="sizes"></span>
+          <button id="decor-undo">Undo</button>
+          <button id="decor-clear">Clear pattern</button>
+        </div>
+        <div id="main-view"><div class="placeholder">Your tiling will appear here.</div></div>
+        <p class="hint" id="decor-hint" hidden>Whatever you draw on one tile repeats on every tile.</p>
+        <div id="info" class="muted"></div>
+        <div class="row">
+          <button id="save" disabled>Save design</button>
+          <button id="copy-png" disabled>Copy image</button>
+          <button id="download-png" disabled>Download PNG</button>
+          <button id="download-svg" disabled>Download SVG</button>
+          <label class="muted"><input type="checkbox" id="overlay" checked> Show my shape</label>
+          <label class="muted"><input type="checkbox" id="outlines" checked> Tile outlines</label>
+        </div>
+      </div>
+      <h3>Other matches</h3>
+      <p class="muted">Ranked by how far the tile's outline is from your shape, as a share of the tile's size. Each is a different isohedral type (<a href="understanding/#atlas">what are these?</a>).</p>
+      <div class="matches" id="matches"></div>
+    </div>
+  </div>
+</main>
+<script type="module" src="src/main.js"></script>
+</body>
+</html>

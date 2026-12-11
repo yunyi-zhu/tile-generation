@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Understanding tiling | Tile Generation</title>
+<meta name="description" content="Which shapes tile the plane: the known families, the named tilings and the edge rules behind them.">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<header class="top">
+  <h1><a href="../">Tile Generation</a></h1>
+  <nav>
+    <a href="../">Generator</a>
+    <a class="here" href="./">Understanding tiling</a>
+  </nav>
+</header>
+<main>
+  <p class="lede">A shape is <b>tileable</b> if copies of it cover the whole plane with no gaps and no overlaps. There is no general test that decides this for an arbitrary shape. What exists instead is a set of families of shapes that are guaranteed to tile, and those families are what the generator searches.</p>
+
+  <h2 id="always">Shapes that always tile</h2>
+  <div class="prose">
+    <p>Every triangle and every quadrilateral tiles, including non-convex ones. The construction is the same each time: turn a copy 180 degrees about the midpoint of an edge.</p>
+  </div>
+  <div class="figs" id="figs-always"></div>
+
+  <h2 id="convex">Convex polygons</h2>
+  <div class="prose">
+    <table class="rules">
+      <tr><th>Sides</th><th>Which ones tile</th></tr>
+      <tr><td>3</td><td>All triangles</td></tr>
+      <tr><td>4</td><td>All quadrilaterals</td></tr>
+      <tr><td>5</td><td>Exactly 15 families (the last found in 2015, the list proven complete by Michaël Rao in 2017)</td></tr>
+      <tr><td>6</td><td>Exactly 3 families (Karl Reinhardt, 1918)</td></tr>
+      <tr><td>7 or more</td><td>None</td></tr>
+    </table>
+    <p>The cut-off at six comes from Euler's formula. In a tiling by convex polygons at least three tiles meet at every corner, which forces the average number of sides per tile to be at most six. A convex polygon with seven or more sides can never bring that average down.</p>
+    <p>The three hexagon families, each with a condition on its sides and angles:</p>
+  </div>
+  <div class="figs" id="figs-hex"></div>
+
+  <h2 id="named">Named tilings</h2>
+  <div class="prose">
+    <p>These are the classic single-tile tilings with established names. The three <b>regular</b> tilings use one regular polygon. The eight other <b>Laves</b> tilings are the duals of the semiregular (Archimedean) tilings. Three of them use pentagons from the 15 families above.</p>
+  </div>
+  <div class="gallery">
+    <div class="presets" id="presets"></div>
+    <div class="gallery-view">
+      <figure>
+        <div id="named-view"></div>
+        <figcaption id="named-note"></figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <h2 id="edge-rules">Curved tiles: rules on the edges</h2>
+  <div class="prose">
+    <p>Polygons are a special case. A tile with curved edges still tiles as long as its edges obey matching rules, because what matters is that every edge fits against a neighbor's edge.</p>
+    <h3>Translation only (Beauquier and Nivat)</h3>
+    <p>A shape tiles using translations alone exactly when its boundary splits into three pairs of edges, each pair being parallel copies of one curve. This condition is both necessary and sufficient. One pair may have zero length, which gives four edges instead of six.</p>
+    <h3>Conway criterion</h3>
+    <p>A shape tiles if its boundary has six points A to F where AB is a translated copy of ED, and each of BC, CD, EF and FA looks the same after a 180 degree turn about its own midpoint. This is sufficient but not necessary.</p>
+  </div>
+  <div class="figs" id="figs-edges"></div>
+  <div class="row"><button id="reroll">New random curves</button></div>
+
+  <h2 id="atlas">The 81 isohedral types</h2>
+  <div class="prose">
+    <p>A tiling is <b>isohedral</b> if its symmetries can carry any tile onto any other tile. Branko Grünbaum and Geoffrey Shephard classified these into 93 types, named IH1 to IH93. Twelve of them need a marking on the tile to be told apart, which leaves 81 types that differ in shape. Each type fixes the number of corners and gives every edge one of four rules:</p>
+    <table class="rules">
+      <tr><td><b>J</b></td><td>Any curve</td></tr>
+      <tr><td><b>S</b></td><td>A curve that looks the same after a 180 degree turn about its midpoint</td></tr>
+      <tr><td><b>U</b></td><td>A curve that is mirror symmetric about its midpoint</td></tr>
+      <tr><td><b>I</b></td><td>A straight line</td></tr>
+    </table>
+    <p>Edges with the same number must be copies of the same curve. In this notation IH1 is the translation-only hexagon above, IH4 is the Conway criterion, IH41 is the translation-only parallelogram and IH46 is "any quadrilateral". Click a type to see its rules.</p>
+  </div>
+  <div class="atlas-detail">
+    <div id="atlas-view"></div>
+    <div id="atlas-info" class="prose"></div>
+  </div>
+  <div class="atlas" id="atlas-grid"></div>
+
+  <h2 id="limits">Where the theory stops</h2>
+  <div class="prose">
+    <ul>
+      <li><b>Anisohedral tiles</b> tile the plane, but never isohedrally. Heinrich Heesch found the first one in 1935, answering part of Hilbert's 18th problem.</li>
+      <li><b>Aperiodic monotiles</b> tile the plane, but never periodically. The "hat" (Smith, Myers, Kaplan and Goodman-Strauss, 2023) was the first, followed by the "spectre", which needs no mirror images.</li>
+      <li><b>Undecidability</b>: for sets of several tiles, no algorithm can decide whether they tile the plane (Robert Berger, 1966). For a single tile the question is still open.</li>
+    </ul>
+    <p>So a generator cannot take an arbitrary sketch and test it. It has to pick a family with guaranteed tileability and find the closest member.</p>
+  </div>
+
+  <h2 id="generator">How the generator uses this</h2>
+  <div class="prose">
+    <p>Craig Kaplan and David Salesin's "Escherization" (SIGGRAPH 2000) treats each isohedral type as a continuous space of shapes, with the corner positions and edge curves as coordinates. Every point in the space tiles, so the task becomes finding the point closest to a target outline. The <a href="../">generator</a> does this for all 81 types and ranks the results.</p>
+    <h3>References</h3>
+    <ul>
+      <li>B. Grünbaum and G. C. Shephard, <i>Tilings and Patterns</i>, 1987</li>
+      <li>C. S. Kaplan and D. H. Salesin, "Escherization", SIGGRAPH 2000</li>
+      <li>D. Beauquier and M. Nivat, "On translating one polyomino to tile the plane", 1991</li>
+      <li>M. Rao, "Exhaustive search of convex pentagons which tile the plane", 2017</li>
+      <li><a href="https://github.com/isohedral/tactile-js">Tactile</a>, Craig Kaplan's library for isohedral tilings, used on this site</li>
+    </ul>
+  </div>
+</main>
+<script type="module" src="../src/understanding.js"></script>
+</body>
+</html>
